@@ -7,12 +7,12 @@
     "default_path": "index.html"
   },
   "background": {
-    "service_worker": "src/background.ts"
+    "service_worker": "background.js"
   },
   "content_scripts": [
     {
       "matches": ["*://*.youtube.com/*", "*://*.udemy.com/*"],
-      "js": ["src/content.ts"]
+      "js": ["content.js"]
     }
   ]
 }

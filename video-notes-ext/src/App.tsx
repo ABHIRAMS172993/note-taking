@@ -1,16 +1,15 @@
 import React, { useEffect, useState } from "react";
 import { db, type VideoNote } from "./db";
 import { NoteForm } from "./components/NoteForm";
+import { exportNotesToMarkdown } from "./utils/export"; // <--- Import export utility
 
 export const App: React.FC = () => {
   const [currentUrl, setCurrentUrl] = useState<string>("");
   const [notes, setNotes] = useState<VideoNote[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 
-  // 1. Fetch current tab URL safely
   const loadTabAndNotes = async () => {
     try {
-      // Check if running inside Chrome Extension environment
       if (typeof chrome !== "undefined" && chrome.tabs?.query) {
         const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
         if (tab?.url) {
@@ -19,7 +18,6 @@ export const App: React.FC = () => {
           await loadNotes(cleanUrl);
         }
       } else {
-        // Fallback for local development (http://localhost:5173)
         const mockUrl = "https://www.youtube.com/watch?v=mock_video_id";
         setCurrentUrl(mockUrl);
         await loadNotes(mockUrl);
@@ -41,27 +39,8 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     loadTabAndNotes();
-
-    // Guard the listener: only run if chrome.tabs.onUpdated exists
-    if (typeof chrome !== "undefined" && chrome.tabs?.onUpdated) {
-      const handleTabUpdate = (
-        _tabId: number,
-        changeInfo: chrome.tabs.TabChangeInfo,
-        tab: chrome.tabs.Tab
-      ) => {
-        if (changeInfo.url && tab.active) {
-          const cleanUrl = changeInfo.url.split("&t=")[0];
-          setCurrentUrl(cleanUrl);
-          db.notes.where("url").equals(cleanUrl).sortBy("timestamp").then(setNotes);
-        }
-      };
-
-      chrome.tabs.onUpdated.addListener(handleTabUpdate);
-      return () => chrome.tabs.onUpdated.removeListener(handleTabUpdate);
-    }
   }, []);
 
-  // 2. Add new note
   const handleSaveNote = async (data: {
     text: string;
     image?: string;
@@ -80,32 +59,25 @@ export const App: React.FC = () => {
     await loadNotes(currentUrl);
   };
 
-  // 3. Delete note
   const handleDeleteNote = async (id?: number) => {
     if (!id) return;
     await db.notes.delete(id);
     setNotes((prev) => prev.filter((n) => n.id !== id));
   };
 
-  // 4. Seek video safely
   const handleSeek = async (seconds: number) => {
     if (typeof chrome !== "undefined" && chrome.tabs?.query) {
       const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
       if (tab?.id) {
         chrome.tabs.sendMessage(tab.id, { action: "SEEK_TO", time: seconds });
       }
-    } else {
-      console.log(`[Dev Mode] Seeking to: ${seconds}s`);
     }
   };
 
   const formatTime = (totalSeconds: number) => {
-    const hrs = Math.floor(totalSeconds / 3600);
-    const mins = Math.floor((totalSeconds % 3600) / 60);
+    const mins = Math.floor(totalSeconds / 60);
     const secs = totalSeconds % 60;
-    const pad = (n: number) => (n < 10 ? `0${n}` : `${n}`);
-    if (hrs > 0) return `${hrs}:${pad(mins)}:${pad(secs)}`;
-    return `${mins}:${pad(secs)}`;
+    return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
   };
 
   if (loading) {
@@ -118,16 +90,29 @@ export const App: React.FC = () => {
 
   return (
     <div className="flex flex-col h-screen bg-white text-gray-800 antialiased">
+      {/* Header with Export Button */}
       <header className="p-3 border-b bg-gray-50 flex items-center justify-between sticky top-0 z-10">
         <div>
           <h1 className="font-semibold text-sm">Video Notes</h1>
-          <p className="text-[11px] text-gray-500 truncate max-w-[200px]">
+          <p className="text-[11px] text-gray-500 truncate max-w-[160px]">
             {currentUrl ? new URL(currentUrl).hostname : "No active video"}
           </p>
         </div>
-        <span className="text-xs px-2 py-0.5 bg-gray-200 text-gray-700 rounded-full font-medium">
-          {notes.length}
-        </span>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => exportNotesToMarkdown(notes, currentUrl)}
+            disabled={notes.length === 0}
+            className="px-2 py-1 text-[11px] font-medium bg-gray-200 hover:bg-gray-300 text-gray-700 rounded disabled:opacity-40 transition-colors"
+            title="Export all notes to Markdown"
+          >
+            📥 Export MD
+          </button>
+          <span className="text-xs px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full font-medium">
+            {notes.length}
+          </span>
+        </div>
       </header>
 
       <NoteForm onSaveNote={handleSaveNote} />

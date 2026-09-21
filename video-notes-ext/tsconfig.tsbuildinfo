@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/background.ts","./src/content.ts","./src/db.ts","./src/main.tsx","./src/vite-env.d.ts","./src/components/noteform.tsx","./src/components/notelist.tsx","./src/utils/export.ts","./src/utils/formattime.ts"],"version":"6.0.3"}
