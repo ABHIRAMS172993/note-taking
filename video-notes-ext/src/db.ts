@@ -1,22 +1,46 @@
-import Dexie, { type Table } from "dexie";
+import Dexie, { Table } from 'dexie';
 
 export interface VideoNote {
   id?: number;
-  url: string;
-  videoTitle?: string;
-  text: string;
-  image?: string;
+  videoId: string;
+  videoTitle: string;
+  channelTitle: string;
   timestamp: number;
+  formattedTime: string;
+  noteText: string;
+  screenshotUrl: string;
   createdAt: number;
 }
 
+export interface SubtitleSegment {
+  start: number;
+  formattedTime: string;
+  text: string;
+}
+
+export interface VideoMeta {
+  videoId: string;
+  videoTitle: string;
+  channelTitle: string;
+  isFavorite?: boolean;
+  summary?: string;
+  transcript?: SubtitleSegment[];
+  transcriptText?: string;
+  updatedAt?: number;
+}
+
 export class NotesDatabase extends Dexie {
-  notes!: Table<VideoNote>;
+  notes!: Table<VideoNote, number>;
+  videoMeta!: Table<VideoMeta, string>;
 
   constructor() {
-    super("VideoNotesDB");
+    super('VideoNotesDB');
     this.version(1).stores({
-      notes: "++id, url, timestamp, createdAt",
+      notes: '++id, videoId, channelTitle, createdAt'
+    });
+    this.version(2).stores({
+      notes: '++id, videoId, channelTitle, createdAt',
+      videoMeta: 'videoId, isFavorite, updatedAt'
     });
   }
 }

@@ -2,7 +2,17 @@
   "manifest_version": 3,
   "name": "Video Notes & Snapshots",
   "version": "1.0.0",
-  "permissions": ["sidePanel", "tabs", "activeTab", "storage"],
+  "permissions": [
+    "sidePanel",
+    "tabs",
+    "activeTab",
+    "storage",
+    "scripting",
+    "clipboardWrite"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
   "side_panel": {
     "default_path": "index.html"
   },
@@ -11,8 +21,12 @@
   },
   "content_scripts": [
     {
-      "matches": ["*://*.youtube.com/*", "*://*.udemy.com/*"],
-      "js": ["content.js"]
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ]
     }
   ]
 }

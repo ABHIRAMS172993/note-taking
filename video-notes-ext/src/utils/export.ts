@@ -1,45 +1,92 @@
-import { type VideoNote } from "../db";
+import { VideoNote, VideoMeta } from '../db';
 
-export function exportNotesToMarkdown(notes: VideoNote[], videoUrl: string) {
-  if (notes.length === 0) {
-    alert("No notes to export!");
-    return;
-  }
+export function generateMarkdown(notes: VideoNote[]): string {
+  let markdown = `# 🎬 Video Notes & Snapshots Collection\n\n`;
 
-  const hostname = new URL(videoUrl).hostname;
-  let markdown = `# Video Notes & Snapshots\n`;
-  markdown += `* **Source:** [${videoUrl}](${videoUrl})\n`;
-  markdown += `* **Exported on:** ${new Date().toLocaleString()}\n\n`;
-  markdown += `---\n\n`;
-
-  notes.forEach((note, index) => {
-    const mins = Math.floor(note.timestamp / 60);
-    const secs = note.timestamp % 60;
-    const timeFormatted = `${mins}:${secs < 10 ? "0" : ""}${secs}`;
-
-    markdown += `### Note ${index + 1} — ⏱ \`${timeFormatted}\`\n\n`;
+  notes.forEach((note) => {
+    const timeFormatted = note.formattedTime || '00:00';
     
-    if (note.text) {
-      markdown += `${note.text}\n\n`;
+    markdown += `### ⏱️ [${timeFormatted}] - ${note.videoTitle || 'Video'}\n`;
+    markdown += `**Channel:** ${note.channelTitle || 'Unknown'}\n\n`;
+
+    if (note.noteText) {
+      markdown += `${note.noteText}\n\n`;
     }
 
-    if (note.image) {
-      // Embed base64 image or markdown image link
-      markdown += `![Screenshot at ${timeFormatted}](${note.image})\n\n`;
+    if (note.screenshotUrl) {
+      markdown += `![Screenshot at ${timeFormatted}](${note.screenshotUrl})\n\n`;
     }
 
     markdown += `---\n\n`;
   });
 
-  // Create a downloadable blob and trigger click
-  const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8;" });
+  return markdown;
+}
+
+export function downloadMarkdown(notes: VideoNote[]) {
+  const mdContent = generateMarkdown(notes);
+  const blob = new Blob([mdContent], { type: 'text/markdown;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
   
+  const link = document.createElement('a');
   link.href = url;
-  link.download = `video-notes-${hostname}-${Date.now()}.md`;
+  link.setAttribute('download', `all-video-notes-${Date.now()}.md`);
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+}
+
+export function generateVideoMarkdown(
+  videoTitle: string,
+  channelTitle: string,
+  notes: VideoNote[],
+  summary?: string
+): string {
+  let markdown = `# 🎬 ${videoTitle || 'Video Notes'}\n`;
+  markdown += `**Channel:** ${channelTitle || 'Unknown'}\n`;
+  markdown += `**Exported on:** ${new Date().toLocaleDateString()}\n\n`;
+
+  if (summary && summary.trim()) {
+    markdown += `## 📋 Whole-Video Summary & Key Takeaways\n\n`;
+    markdown += `${summary.trim()}\n\n`;
+    markdown += `---\n\n`;
+  }
+
+  markdown += `## ⏱️ Timeline Snapshots & Notes (${notes.length})\n\n`;
+
+  // Sort notes chronologically by timestamp
+  const sorted = [...notes].sort((a, b) => a.timestamp - b.timestamp);
+
+  sorted.forEach((note) => {
+    const timeFormatted = note.formattedTime || '00:00';
+    markdown += `### ⏱️ ${timeFormatted}\n`;
+    if (note.noteText) {
+      markdown += `${note.noteText}\n\n`;
+    }
+    if (note.screenshotUrl) {
+      markdown += `![Still at ${timeFormatted}](${note.screenshotUrl})\n\n`;
+    }
+    markdown += `\n`;
+  });
+
+  return markdown;
+}
+
+export function downloadVideoMarkdown(
+  videoTitle: string,
+  channelTitle: string,
+  notes: VideoNote[],
+  summary?: string
+) {
+  const mdContent = generateVideoMarkdown(videoTitle, channelTitle, notes, summary);
+  const blob = new Blob([mdContent], { type: 'text/markdown;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  
+  const sanitizedTitle = (videoTitle || 'video').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 30);
+  const link = document.createElement('a');
+  link.href = url;
+  link.setAttribute('download', `${sanitizedTitle}-notes.md`);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
 }
