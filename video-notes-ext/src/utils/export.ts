@@ -1,20 +1,22 @@
-import { VideoNote, VideoMeta } from '../db';
+import { VideoNote } from '../db';
+import { getVideoTimestampUrl } from './url';
 
 export function generateMarkdown(notes: VideoNote[]): string {
   let markdown = `# 🎬 Video Notes & Snapshots Collection\n\n`;
 
   notes.forEach((note) => {
     const timeFormatted = note.formattedTime || '00:00';
+    const videoLink = getVideoTimestampUrl(note.videoId, note.timestamp, note.videoUrl);
     
-    markdown += `### ⏱️ [${timeFormatted}] - ${note.videoTitle || 'Video'}\n`;
-    markdown += `**Channel:** ${note.channelTitle || 'Unknown'}\n\n`;
+    markdown += `### ⏱️ [${timeFormatted}](${videoLink}) - ${note.videoTitle || 'Video'}\n`;
+    markdown += `**Channel:** ${note.channelTitle || 'Unknown'} • **[▶️ Watch at ${timeFormatted}](${videoLink})**\n\n`;
 
     if (note.noteText) {
       markdown += `${note.noteText}\n\n`;
     }
 
     if (note.screenshotUrl) {
-      markdown += `![Screenshot at ${timeFormatted}](${note.screenshotUrl})\n\n`;
+      markdown += `[![Screenshot at ${timeFormatted}](${note.screenshotUrl})](${videoLink})\n\n`;
     }
 
     markdown += `---\n\n`;
@@ -59,12 +61,13 @@ export function generateVideoMarkdown(
 
   sorted.forEach((note) => {
     const timeFormatted = note.formattedTime || '00:00';
-    markdown += `### ⏱️ ${timeFormatted}\n`;
+    const videoLink = getVideoTimestampUrl(note.videoId, note.timestamp, note.videoUrl);
+    markdown += `### ⏱️ [${timeFormatted}](${videoLink}) - [▶️ Watch Video Frame](${videoLink})\n`;
     if (note.noteText) {
       markdown += `${note.noteText}\n\n`;
     }
     if (note.screenshotUrl) {
-      markdown += `![Still at ${timeFormatted}](${note.screenshotUrl})\n\n`;
+      markdown += `[![Still at ${timeFormatted}](${note.screenshotUrl})](${videoLink})\n\n`;
     }
     markdown += `\n`;
   });

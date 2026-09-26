@@ -66,10 +66,11 @@ async function extractSubtitles(): Promise<{ segments: { start: number; formatte
           const res = await fetch(selectedTrack.baseUrl);
           const text = await res.text();
 
-          // Parse XML format: <text start="1.2" dur="3.4">...</text>
+          // Parse XML format: <text start="1.2"> or <p t="1200">
           const parser = new DOMParser();
           const xmlDoc = parser.parseFromString(text, "text/xml");
           const textNodes = xmlDoc.getElementsByTagName("text");
+          const pNodes = xmlDoc.getElementsByTagName("p");
           
           if (textNodes.length > 0) {
             const segments: { start: number; formattedTime: string; text: string }[] = [];
@@ -81,6 +82,27 @@ async function extractSubtitles(): Promise<{ segments: { start: number; formatte
                 segments.push({
                   start,
                   formattedTime: formatDuration(start),
+                  text: content
+                });
+              }
+            }
+            if (segments.length > 0) {
+              return { segments };
+            }
+          }
+
+          if (pNodes.length > 0) {
+            const segments: { start: number; formattedTime: string; text: string }[] = [];
+            for (let i = 0; i < pNodes.length; i++) {
+              const node = pNodes[i];
+              const tAttr = node.getAttribute("t") || node.getAttribute("start") || "0";
+              const startMs = parseFloat(tAttr);
+              const startSec = startMs > 1000 ? startMs / 1000 : startMs;
+              const content = decodeHtml(node.textContent || "").trim();
+              if (content) {
+                segments.push({
+                  start: startSec,
+                  formattedTime: formatDuration(startSec),
                   text: content
                 });
               }
@@ -222,6 +244,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       videoTitle,
       channelTitle,
       videoId,
+      videoUrl: window.location.href,
       screenshotUrl,
       rect,
       hasVideo: !!video

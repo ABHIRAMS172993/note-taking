@@ -4,6 +4,8 @@ import tailwindcss from '@tailwindcss/vite'
 import { resolve } from 'path'
 import { copyFileSync } from 'fs'
 
+const rootDir = import.meta.dirname || process.cwd();
+
 export default defineConfig({
   plugins: [
     react(),
@@ -11,7 +13,7 @@ export default defineConfig({
     {
       name: 'copy-manifest',
       writeBundle() {
-        copyFileSync(resolve(__dirname, 'manifest.json'), resolve(__dirname, 'dist/manifest.json'))
+        copyFileSync(resolve(rootDir, 'manifest.json'), resolve(rootDir, 'dist/manifest.json'))
       }
     }
   ],
@@ -20,9 +22,9 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: {
       input: {
-        index: resolve(__dirname, 'index.html'),
-        background: resolve(__dirname, 'src/background.ts'),
-        content: resolve(__dirname, 'src/content.ts'),
+        index: resolve(rootDir, 'index.html'),
+        background: resolve(rootDir, 'src/background.ts'),
+        content: resolve(rootDir, 'src/content.ts'),
       },
       output: {
         entryFileNames: '[name].js',

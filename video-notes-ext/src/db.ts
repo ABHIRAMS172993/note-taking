@@ -9,6 +9,7 @@ export interface VideoNote {
   formattedTime: string;
   noteText: string;
   screenshotUrl: string;
+  videoUrl?: string;
   createdAt: number;
 }
 
@@ -22,6 +23,7 @@ export interface VideoMeta {
   videoId: string;
   videoTitle: string;
   channelTitle: string;
+  videoUrl?: string;
   isFavorite?: boolean;
   summary?: string;
   transcript?: SubtitleSegment[];

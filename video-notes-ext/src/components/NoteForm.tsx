@@ -26,6 +26,11 @@ export const NoteForm: React.FC<NoteFormProps> = ({ onSaveNote }) => {
       }
 
       chrome.tabs.sendMessage(tab.id, { action: "GET_VIDEO_FRAME" }, async (response) => {
+        const lastErr = chrome.runtime.lastError;
+        if (lastErr) {
+          console.warn("Tab message notice:", lastErr.message);
+        }
+
         if (!response) {
           alert("Could not communicate with the video player. Try refreshing the video page.");
           setCapturing(false);
@@ -51,6 +56,10 @@ export const NoteForm: React.FC<NoteFormProps> = ({ onSaveNote }) => {
           chrome.runtime.sendMessage(
             { action: "CAPTURE_AND_CROP", rect: response.rect },
             (cropRes) => {
+              const bgErr = chrome.runtime.lastError;
+              if (bgErr) {
+                console.warn("Background crop notice:", bgErr.message);
+              }
               if (cropRes?.dataUrl) {
                 setImageData(cropRes.dataUrl);
                 setTimestamp(response.timestamp);

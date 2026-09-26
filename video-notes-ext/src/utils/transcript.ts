@@ -29,26 +29,51 @@ function decodeHtml(html: string): string {
 }
 
 /**
- * Parse YouTube TimedText XML (<text start="X" dur="Y">Content</text>)
+ * Parse YouTube TimedText XML (<text start="X"> or <p t="Ms">)
  */
 export function parseTimedTextXml(xmlString: string): TranscriptSegment[] {
   const parser = new DOMParser();
   const xmlDoc = parser.parseFromString(xmlString, "text/xml");
-  const textNodes = xmlDoc.getElementsByTagName("text");
   const segments: TranscriptSegment[] = [];
 
-  for (let i = 0; i < textNodes.length; i++) {
-    const node = textNodes[i];
-    const start = parseFloat(node.getAttribute("start") || "0");
-    const rawText = node.textContent || "";
-    const cleanText = decodeHtml(rawText.replace(/<[^>]+>/g, '')).trim();
+  // Check for standard <text start="X" dur="Y">
+  const textNodes = xmlDoc.getElementsByTagName("text");
+  if (textNodes.length > 0) {
+    for (let i = 0; i < textNodes.length; i++) {
+      const node = textNodes[i];
+      const start = parseFloat(node.getAttribute("start") || "0");
+      const rawText = node.textContent || "";
+      const cleanText = decodeHtml(rawText.replace(/<[^>]+>/g, '')).trim();
 
-    if (cleanText) {
-      segments.push({
-        start,
-        formattedTime: formatDuration(start),
-        text: cleanText,
-      });
+      if (cleanText) {
+        segments.push({
+          start,
+          formattedTime: formatDuration(start),
+          text: cleanText,
+        });
+      }
+    }
+    if (segments.length > 0) return segments;
+  }
+
+  // Check for modern YouTube srv3 format: <p t="12340" d="4500">
+  const pNodes = xmlDoc.getElementsByTagName("p");
+  if (pNodes.length > 0) {
+    for (let i = 0; i < pNodes.length; i++) {
+      const node = pNodes[i];
+      const tAttr = node.getAttribute("t") || node.getAttribute("start") || "0";
+      const startMs = parseFloat(tAttr);
+      const startSec = startMs > 1000 ? startMs / 1000 : startMs;
+      const rawText = node.textContent || "";
+      const cleanText = decodeHtml(rawText.replace(/<[^>]+>/g, '')).trim();
+
+      if (cleanText && cleanText !== '\n') {
+        segments.push({
+          start: startSec,
+          formattedTime: formatDuration(startSec),
+          text: cleanText,
+        });
+      }
     }
   }
 
@@ -237,8 +262,9 @@ export async function fetchSubtitlesFromBrowserTab(videoId?: string): Promise<{ 
   // Send message to content script in the target tab
   let response: any = await new Promise((resolve) => {
     chrome.tabs.sendMessage(targetTab!.id!, { action: "GET_TRANSCRIPT" }, (res) => {
-      if (chrome.runtime.lastError || !res) {
-        resolve({ segments: [], error: chrome.runtime.lastError?.message });
+      const err = chrome.runtime.lastError;
+      if (err || !res) {
+        resolve({ segments: [], error: err?.message });
       } else {
         resolve(res);
       }
@@ -255,7 +281,8 @@ export async function fetchSubtitlesFromBrowserTab(videoId?: string): Promise<{ 
 
       response = await new Promise((resolve) => {
         chrome.tabs.sendMessage(targetTab!.id!, { action: "GET_TRANSCRIPT" }, (res) => {
-          if (chrome.runtime.lastError || !res) {
+          const retryErr = chrome.runtime.lastError;
+          if (retryErr || !res) {
             resolve({ segments: [] });
           } else {
             resolve(res);
