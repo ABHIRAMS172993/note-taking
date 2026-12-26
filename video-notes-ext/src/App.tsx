@@ -656,52 +656,65 @@ export function App() {
 
   // Main Compartments List (Home View)
   return (
-    <div className="h-screen w-full flex flex-col bg-slate-950 text-slate-100 antialiased font-sans overflow-hidden relative selection:bg-indigo-600 selection:text-white">
-      {/* Top Header */}
-      <header className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border-b border-indigo-900/40 px-4 py-3 shadow-lg flex justify-between items-center shrink-0 z-30">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center shadow-md shadow-indigo-500/20 border border-indigo-400/30">
-            <Camera className="w-4 h-4 text-white" />
-          </div>
-          <div>
-            <h1 className="font-bold text-sm leading-tight tracking-tight text-white flex items-center gap-1.5">
-              Video Notes <span className="text-[10px] uppercase font-bold tracking-widest bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-1.5 py-0.2 rounded">PRO</span>
-            </h1>
-            <p className="text-[11px] text-slate-400 font-medium">
-              {notes.length} snapshot{notes.length === 1 ? '' : 's'} across {totalVideosCount} video{totalVideosCount === 1 ? '' : 's'}
-            </p>
-          </div>
-        </div>
-        
-        <div className="flex items-center gap-1.5">
-          {/* Open in Full Browser Tab */}
-          <button
-            onClick={() => handleOpenInNewTab()}
-            className="text-xs bg-slate-800/80 hover:bg-slate-700 text-slate-200 hover:text-white px-2.5 py-1.5 rounded-lg border border-slate-700 shadow-xs flex items-center gap-1.5 transition cursor-pointer font-medium active:scale-95"
-            title="Open in full browser tab"
-          >
-            <ExternalLink className="w-3.5 h-3.5 text-indigo-400" />
-            <span>Tab</span>
-          </button>
+    <div className="h-screen w-full flex flex-col bg-[#060911] text-slate-100 antialiased font-sans overflow-hidden relative selection:bg-indigo-600 selection:text-white">
+      {/* Subtle Ambient Studio Backdrop */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
+        <div className="absolute inset-0 studio-grid-bg opacity-60" />
+        <div className="absolute -top-32 left-1/4 w-[480px] h-[320px] bg-indigo-600/15 rounded-full blur-[120px]" />
+        <div className="absolute top-1/3 -right-24 w-[380px] h-[380px] bg-violet-600/10 rounded-full blur-[120px]" />
+        <div className="absolute -bottom-32 left-1/3 w-[420px] h-[280px] bg-cyan-500/8 rounded-full blur-[120px]" />
+      </div>
 
-          {notes.length > 0 && (
+      {/* Top Header */}
+      <header className="bg-slate-950/75 backdrop-blur-xl border-b border-white/[0.06] px-4 sm:px-6 py-3 shrink-0 z-30 relative">
+        <div className="max-w-4xl mx-auto w-full flex justify-between items-center gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/25 border border-white/15 ring-1 ring-indigo-400/20">
+              <Camera className="w-4.5 h-4.5 text-white" />
+            </div>
+            <div>
+              <h1 className="font-bold text-sm sm:text-[15px] leading-tight tracking-tight text-white flex items-center gap-2">
+                Video Notes
+                <span className="text-[9px] uppercase font-bold tracking-widest bg-gradient-to-r from-indigo-500/25 to-violet-500/25 text-indigo-300 border border-indigo-400/30 px-1.5 py-0.5 rounded-md">
+                  PRO
+                </span>
+              </h1>
+              <p className="text-[11px] text-slate-400 font-medium mt-0.5">
+                {notes.length} snapshot{notes.length === 1 ? '' : 's'} across {totalVideosCount} video{totalVideosCount === 1 ? '' : 's'}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {/* Open in Full Browser Tab */}
             <button
-              onClick={() => downloadMarkdown(notes)}
-              className="text-xs bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg border border-indigo-400/30 shadow-md shadow-indigo-600/20 flex items-center gap-1.5 transition cursor-pointer font-medium active:scale-95"
-              title="Export all notes to Markdown"
+              onClick={() => handleOpenInNewTab()}
+              className="text-xs bg-white/[0.04] hover:bg-white/[0.09] text-slate-200 hover:text-white px-3 py-1.5 rounded-xl border border-white/[0.08] flex items-center gap-1.5 transition cursor-pointer font-medium active:scale-95"
+              title="Open in full browser tab"
             >
-              <Download className="w-3.5 h-3.5" />
-              <span>Export</span>
+              <ExternalLink className="w-3.5 h-3.5 text-indigo-400" />
+              <span>Tab</span>
             </button>
-          )}
+
+            {notes.length > 0 && (
+              <button
+                onClick={() => downloadMarkdown(notes)}
+                className="text-xs bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white px-3.5 py-1.5 rounded-xl border border-indigo-400/30 shadow-md shadow-indigo-600/25 flex items-center gap-1.5 transition cursor-pointer font-semibold active:scale-95"
+                title="Export all notes to Markdown"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Export</span>
+              </button>
+            )}
+          </div>
         </div>
       </header>
 
       {/* Floating Status Notification Toast */}
       {statusMessage && (
-        <div className="absolute top-14 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-sm animate-slide-down pointer-events-none">
-          <div className="bg-slate-900/95 border border-indigo-500/40 text-slate-100 text-xs px-3.5 py-2 rounded-xl shadow-xl shadow-black/60 flex items-center justify-between backdrop-blur-md">
-            <span className="flex items-center gap-2">
+        <div className="absolute top-16 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-sm animate-slide-down pointer-events-none">
+          <div className="bg-slate-900/95 border border-indigo-500/40 text-slate-100 text-xs px-3.5 py-2.5 rounded-xl shadow-2xl shadow-black/70 flex items-center justify-between backdrop-blur-xl">
+            <span className="flex items-center gap-2 font-medium">
               <Sparkles className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
               {statusMessage.text}
             </span>
@@ -712,277 +725,323 @@ export function App() {
       {/* Scrollable Feed Container */}
       <main
         ref={mainScrollRef}
-        className="flex-1 p-3.5 space-y-4 overflow-y-auto overscroll-contain scroll-smooth pb-24"
+        className="flex-1 px-4 sm:px-6 py-5 overflow-y-auto overscroll-contain scroll-smooth pb-24 relative z-10"
       >
-        {/* Quick Capture Studio Card */}
-        <div className="glass-panel rounded-2xl p-4 space-y-3.5 shadow-xl border border-slate-800 relative overflow-hidden group">
-          {/* Subtle Ambient Glow */}
-          <div className="absolute -top-12 -right-12 w-36 h-36 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none group-hover:bg-indigo-500/15 transition duration-500" />
+        <div className="max-w-4xl mx-auto w-full space-y-5">
+          {/* Quick Capture Studio Card */}
+          <div className="glass-panel rounded-2xl p-4 sm:p-5 space-y-3.5 relative overflow-hidden group">
+            {/* Subtle Ambient Glow */}
+            <div className="absolute -top-16 -right-16 w-48 h-48 bg-indigo-500/12 rounded-full blur-3xl pointer-events-none group-hover:bg-indigo-500/18 transition duration-500" />
 
-          {/* Active Tab Detection Bar */}
-          {activeTabTitle && (
-            <div className="flex items-center gap-2 text-[11px] text-slate-400 bg-slate-900/80 px-2.5 py-1.5 rounded-lg border border-slate-800/80 truncate">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-              <span className="truncate font-medium text-slate-300">
-                Connected: <strong className="text-indigo-300">{activeTabTitle}</strong>
-              </span>
-            </div>
-          )}
-
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <h2 className="font-semibold text-xs text-indigo-300 tracking-wider uppercase flex items-center gap-1.5">
-                <Film className="w-3.5 h-3.5 text-indigo-400" />
-                Quick Snapshot & Note
-              </h2>
-              <span className="text-[10px] text-slate-500 font-mono">
-                Ctrl + Enter to Save
-              </span>
-            </div>
-
-            <textarea
-              ref={textareaRef}
-              value={noteText}
-              onChange={(e) => setNoteText(e.target.value)}
-              onKeyDown={(e) => {
-                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-                  e.preventDefault();
-                  handleSaveNote();
-                }
-              }}
-              placeholder="Capture key concepts, equations, takeaways, or code snippet..."
-              className="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl p-3 text-xs text-slate-100 placeholder:text-slate-500 h-20 focus:outline-none focus:ring-2 focus:ring-indigo-500/60 focus:border-indigo-500 transition resize-none leading-relaxed"
-            />
-          </div>
-
-          <div className="flex justify-between items-center pt-1">
-            <label className="flex items-center gap-2 text-xs text-slate-400 hover:text-slate-200 cursor-pointer select-none transition">
-              <input
-                type="checkbox"
-                checked={includeScreenshot}
-                onChange={(e) => setIncludeScreenshot(e.target.checked)}
-                className="w-4 h-4 rounded accent-indigo-600 bg-slate-800 border-slate-700 cursor-pointer"
-              />
-              <span className="font-medium text-xs">Capture Still Frame</span>
-            </label>
-
-            <button
-              onClick={handleSaveNote}
-              disabled={isSaving}
-              className="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 active:scale-95 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-md shadow-indigo-600/30 transition flex items-center gap-1.5 disabled:opacity-50 cursor-pointer border border-indigo-400/20"
-            >
-              {isSaving ? (
-                <>
-                  <svg className="animate-spin h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
-                  <span>Capturing...</span>
-                </>
-              ) : (
-                <>
-                  <Camera className="w-3.5 h-3.5" />
-                  <span>Save Snapshot</span>
-                  <CornerDownLeft className="w-3 h-3 opacity-70" />
-                </>
-              )}
-            </button>
-          </div>
-        </div>
-
-        {/* Filter Navigation Tabs: All vs Favorites */}
-        <div className="flex items-center justify-between gap-2 border-b border-slate-800/80 pb-2">
-          <div className="flex items-center gap-1.5">
-            <button
-              onClick={() => setActiveTab('all')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 ${
-                activeTab === 'all'
-                  ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20 border border-indigo-400/30'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60'
-              }`}
-            >
-              <Layers className="w-3.5 h-3.5" />
-              <span>All Notebooks</span>
-              <span className="ml-0.5 text-[10px] bg-indigo-950/60 text-indigo-200 px-1.5 py-0.2 rounded-full">
-                {notes.length}
-              </span>
-            </button>
-            <button
-              onClick={() => setActiveTab('favorites')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 ${
-                activeTab === 'favorites'
-                  ? 'bg-amber-500 text-slate-950 font-bold shadow-md shadow-amber-500/20 border border-amber-300/40'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60'
-              }`}
-            >
-              <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-              <span>Starred</span>
-              <span className="ml-0.5 text-[10px] bg-amber-950/60 text-amber-300 px-1.5 py-0.2 rounded-full">
-                {Object.values(favoritesMap).filter(Boolean).length}
-              </span>
-            </button>
-          </div>
-        </div>
-
-        {/* Search Bar */}
-        <div className="relative">
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search notes, videos, or channels..."
-            className="w-full bg-slate-900/90 border border-slate-800 rounded-xl pl-8.5 pr-8 py-2 text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition shadow-inner"
-          />
-          <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-slate-500" />
-          {searchQuery && (
-            <button
-              onClick={() => setSearchQuery('')}
-              className="absolute right-2.5 top-2 text-slate-400 hover:text-white p-0.5 rounded cursor-pointer"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          )}
-        </div>
-
-        {/* Compartments Video List */}
-        <div className="space-y-3.5">
-          {Object.keys(groupedByChannel).length === 0 ? (
-            <div className="text-center py-10 bg-slate-900/40 rounded-2xl border border-dashed border-slate-800 p-6 space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-slate-800/80 flex items-center justify-center mx-auto text-indigo-400 shadow-inner">
-                {activeTab === 'favorites' ? <Star className="w-6 h-6 fill-amber-400 text-amber-400" /> : <Film className="w-6 h-6" />}
+            {/* Active Tab Detection Bar */}
+            {activeTabTitle && (
+              <div className="flex items-center gap-2 text-[11px] text-slate-300 bg-emerald-500/[0.07] px-3 py-1.5 rounded-xl border border-emerald-500/20 truncate">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0 shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
+                <span className="truncate font-medium">
+                  Connected: <strong className="text-emerald-300 font-semibold">{activeTabTitle}</strong>
+                </span>
               </div>
-              <div className="space-y-1">
-                <p className="font-semibold text-xs text-slate-200">
-                  {activeTab === 'favorites' ? 'No starred videos yet' : 'No saved snapshots found'}
-                </p>
-                <p className="text-[11px] text-slate-400 max-w-xs mx-auto leading-relaxed">
-                  {activeTab === 'favorites'
-                    ? 'Click the star icon (☆) on any video compartment to add it to your favorites!'
-                    : 'Play any video on YouTube or other video sites, type a note, and hit Save Snapshot!'}
-                </p>
-              </div>
-            </div>
-          ) : (
-            Object.entries(groupedByChannel).map(([channel, videos]) => (
-              <div key={channel} className="glass-panel rounded-2xl p-3.5 space-y-3 shadow-lg border border-slate-800/90">
-                {/* Channel Header */}
-                <div className="flex items-center justify-between border-b border-slate-800/80 pb-2">
-                  <h3 className="font-bold text-xs text-indigo-400 flex items-center gap-1.5 truncate">
-                    <Tv className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-                    <span className="truncate">{channel}</span>
-                  </h3>
-                  <span className="text-[10px] font-mono text-slate-500 bg-slate-900 px-2 py-0.5 rounded-full border border-slate-800">
-                    {Object.keys(videos).length} video{Object.keys(videos).length === 1 ? '' : 's'}
+            )}
+
+            <div className="space-y-2.5 relative">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-semibold text-xs text-indigo-300 tracking-wider uppercase flex items-center gap-2">
+                  <span className="w-5 h-5 rounded-md bg-indigo-500/15 border border-indigo-400/25 flex items-center justify-center">
+                    <Film className="w-3 h-3 text-indigo-400" />
                   </span>
-                </div>
-
-                {/* Videos for this channel */}
-                <div className="space-y-2.5">
-                  {Object.values(videos).map((videoGroup) => {
-                    const isFav = !!favoritesMap[videoGroup.videoId];
-                    return (
-                      <div
-                        key={videoGroup.videoId}
-                        className="bg-slate-900/70 hover:bg-slate-900 border border-slate-800 rounded-xl p-3 space-y-3 transition duration-200 shadow-sm glass-card-hover group"
-                      >
-                        {/* Video Card Header & Actions */}
-                        <div className="flex items-start justify-between gap-2.5">
-                          <div
-                            onClick={() => setSelectedVideoId(videoGroup.videoId)}
-                            className="cursor-pointer flex-1 min-w-0"
-                          >
-                            <h4 className="font-semibold text-xs text-slate-200 group-hover:text-indigo-300 transition line-clamp-1 leading-snug">
-                              {videoGroup.videoTitle}
-                            </h4>
-                            <div className="flex items-center gap-2 mt-1 text-[11px] text-slate-400 font-medium">
-                              <span className="text-indigo-400 font-semibold">
-                                {videoGroup.notes.length} snapshot{videoGroup.notes.length === 1 ? '' : 's'}
-                              </span>
-                              <span>•</span>
-                              <span className="text-slate-500 flex items-center gap-1">
-                                <Calendar className="w-3 h-3" />
-                                {new Date(videoGroup.lastUpdated).toLocaleDateString([], { month: 'short', day: 'numeric' })}
-                              </span>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-1 shrink-0">
-                            {/* Favorite Button */}
-                            <button
-                              onClick={() => handleToggleFavorite(videoGroup.videoId, !isFav)}
-                              className={`p-1.5 rounded-lg transition cursor-pointer active:scale-90 ${
-                                isFav
-                                  ? 'text-amber-400 bg-amber-500/10 hover:bg-amber-500/20'
-                                  : 'text-slate-500 hover:text-amber-400 hover:bg-slate-800'
-                              }`}
-                              title={isFav ? "Starred" : "Star this video"}
-                            >
-                              <Star className={`w-3.5 h-3.5 ${isFav ? 'fill-amber-400 text-amber-400' : ''}`} />
-                            </button>
-
-                            {/* Open in Full New Tab */}
-                            <button
-                              onClick={() => handleOpenInNewTab(videoGroup.videoId)}
-                              className="bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white p-1.5 rounded-lg transition cursor-pointer border border-slate-700/80 active:scale-95"
-                              title="Open notebook in new tab"
-                            >
-                              <ExternalLink className="w-3.5 h-3.5" />
-                            </button>
-
-                            {/* Open Dedicated Page in Side Panel */}
-                            <button
-                              onClick={() => setSelectedVideoId(videoGroup.videoId)}
-                              className="bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg transition cursor-pointer shadow-sm flex items-center gap-1 active:scale-95"
-                              title="Open dedicated page for this video"
-                            >
-                              <span>Open</span>
-                              <ChevronRight className="w-3 h-3" />
-                            </button>
-                          </div>
-                        </div>
-
-                        {/* Recent Snapshots Preview Carousel/Thumbnails */}
-                        <div className="flex gap-2 overflow-x-auto pb-1 pt-0.5">
-                          {videoGroup.notes.slice(0, 4).map((note) => (
-                            <div
-                              key={note.id}
-                              onClick={() => setSelectedVideoId(videoGroup.videoId)}
-                              className="relative w-24 h-16 bg-slate-950 rounded-lg overflow-hidden shrink-0 border border-slate-800 cursor-pointer group/thumb shadow-sm hover:border-indigo-500/60 transition"
-                              title={`Snapshot at ${note.formattedTime}`}
-                            >
-                              {note.screenshotUrl ? (
-                                <img
-                                  src={note.screenshotUrl}
-                                  alt="Thumb"
-                                  className="w-full h-full object-cover group-hover/thumb:scale-108 transition duration-300"
-                                />
-                              ) : (
-                                <div className="w-full h-full flex items-center justify-center text-[10px] text-slate-500">
-                                  No Image
-                                </div>
-                              )}
-                              <span className="absolute bottom-1 right-1 bg-slate-950/80 backdrop-blur-xs text-indigo-300 text-[9px] font-mono font-medium px-1 rounded border border-slate-700/50">
-                                {note.formattedTime}
-                              </span>
-                            </div>
-                          ))}
-                          {videoGroup.notes.length > 4 && (
-                            <div
-                              onClick={() => setSelectedVideoId(videoGroup.videoId)}
-                              className="w-16 h-16 bg-indigo-950/40 border border-dashed border-indigo-800/80 rounded-lg shrink-0 flex flex-col items-center justify-center text-[11px] font-bold text-indigo-300 cursor-pointer hover:bg-indigo-900/50 transition hover:border-indigo-500"
-                            >
-                              +{videoGroup.notes.length - 4}
-                              <span className="text-[9px] font-normal text-indigo-400">more</span>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
+                  Quick Snapshot & Note
+                </h2>
+                <div className="hidden sm:flex items-center gap-1 text-[10px] text-slate-400 font-mono">
+                  <kbd className="px-1.5 py-0.5 bg-white/[0.05] border border-white/[0.08] rounded text-slate-300">Ctrl</kbd>
+                  <span>+</span>
+                  <kbd className="px-1.5 py-0.5 bg-white/[0.05] border border-white/[0.08] rounded text-slate-300">Enter</kbd>
+                  <span className="ml-0.5 text-slate-500">to save</span>
                 </div>
               </div>
-            ))
-          )}
+
+              <textarea
+                ref={textareaRef}
+                value={noteText}
+                onChange={(e) => setNoteText(e.target.value)}
+                onKeyDown={(e) => {
+                  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                    e.preventDefault();
+                    handleSaveNote();
+                  }
+                }}
+                placeholder="Capture key concepts, equations, takeaways, or code snippets..."
+                className="w-full bg-slate-950/75 border border-white/[0.08] rounded-xl p-3.5 text-xs sm:text-[13px] text-slate-100 placeholder:text-slate-500 h-24 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-400/60 transition resize-none leading-relaxed shadow-inner"
+              />
+            </div>
+
+            <div className="flex flex-wrap justify-between items-center gap-3 pt-0.5">
+              <label className="flex items-center gap-2.5 text-xs text-slate-300 hover:text-white cursor-pointer select-none transition">
+                <span className="relative inline-flex items-center">
+                  <input
+                    type="checkbox"
+                    checked={includeScreenshot}
+                    onChange={(e) => setIncludeScreenshot(e.target.checked)}
+                    className="sr-only peer"
+                  />
+                  <span className="w-8 h-4.5 bg-slate-800 border border-white/10 rounded-full peer peer-checked:bg-indigo-600 peer-checked:border-indigo-400/40 transition-colors" />
+                  <span className="absolute left-0.5 top-0.5 w-3.5 h-3.5 bg-slate-300 rounded-full transition-transform peer-checked:translate-x-3.5 peer-checked:bg-white shadow-xs" />
+                </span>
+                <span className="font-medium text-xs">Capture Still Frame</span>
+              </label>
+
+              <button
+                onClick={handleSaveNote}
+                disabled={isSaving}
+                className="bg-gradient-to-r from-indigo-600 via-indigo-500 to-violet-600 hover:from-indigo-500 hover:to-violet-500 active:scale-95 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-lg shadow-indigo-600/30 transition flex items-center gap-2 disabled:opacity-50 cursor-pointer border border-indigo-300/25"
+              >
+                {isSaving ? (
+                  <>
+                    <svg className="animate-spin h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <span>Capturing...</span>
+                  </>
+                ) : (
+                  <>
+                    <Camera className="w-3.5 h-3.5" />
+                    <span>Save Snapshot</span>
+                    <CornerDownLeft className="w-3 h-3 opacity-75" />
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* Filter Tabs & Search Toolbar */}
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-900/75 border border-white/[0.07] self-start">
+              <button
+                onClick={() => setActiveTab('all')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 ${
+                  activeTab === 'all'
+                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/25 border border-indigo-400/30'
+                    : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]'
+                }`}
+              >
+                <Layers className="w-3.5 h-3.5" />
+                <span>All Notebooks</span>
+                <span className={`ml-0.5 text-[10px] px-1.5 py-0.2 rounded-full ${
+                  activeTab === 'all'
+                    ? 'bg-indigo-950/60 text-indigo-100'
+                    : 'bg-slate-800 text-slate-400'
+                }`}>
+                  {notes.length}
+                </span>
+              </button>
+              <button
+                onClick={() => setActiveTab('favorites')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 ${
+                  activeTab === 'favorites'
+                    ? 'bg-amber-500 text-slate-950 font-bold shadow-md shadow-amber-500/25 border border-amber-300/40'
+                    : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]'
+                }`}
+              >
+                <Star className={`w-3.5 h-3.5 ${activeTab === 'favorites' ? 'fill-slate-950 text-slate-950' : 'fill-amber-400/80 text-amber-400'}`} />
+                <span>Starred</span>
+                <span className={`ml-0.5 text-[10px] px-1.5 py-0.2 rounded-full ${
+                  activeTab === 'favorites'
+                    ? 'bg-amber-950/30 text-slate-950'
+                    : 'bg-slate-800 text-amber-300/80'
+                }`}>
+                  {Object.values(favoritesMap).filter(Boolean).length}
+                </span>
+              </button>
+            </div>
+
+            {/* Search Bar */}
+            <div className="relative flex-1 sm:max-w-xs">
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search notes, videos, or channels..."
+                className="w-full bg-slate-900/75 border border-white/[0.08] rounded-xl pl-9 pr-8 py-2 text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/45 focus:border-indigo-400/50 transition shadow-inner"
+              />
+              <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-slate-500" />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-2.5 top-2 text-slate-400 hover:text-white p-0.5 rounded cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Compartments Video List */}
+          <div className="space-y-4">
+            {Object.keys(groupedByChannel).length === 0 ? (
+              <div className="glass-panel rounded-2xl border border-dashed border-white/[0.1] px-6 py-12 text-center space-y-5 relative overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-b from-indigo-500/[0.03] to-transparent pointer-events-none" />
+                <div className="relative w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500/20 to-violet-500/10 border border-indigo-400/25 flex items-center justify-center mx-auto text-indigo-300 shadow-lg shadow-indigo-500/10">
+                  {activeTab === 'favorites' ? (
+                    <Star className="w-6 h-6 fill-amber-400 text-amber-400" />
+                  ) : (
+                    <Film className="w-6 h-6 text-indigo-400" />
+                  )}
+                </div>
+
+                <div className="space-y-1.5 relative">
+                  <p className="font-semibold text-sm text-slate-100">
+                    {activeTab === 'favorites' ? 'No starred notebooks yet' : 'Your video notebook is empty'}
+                  </p>
+                  <p className="text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
+                    {activeTab === 'favorites'
+                      ? 'Click the star icon on any video card to pin your favorite notebooks here.'
+                      : 'Play any video in Chrome, jot down a key takeaway above, and save a timestamped snapshot.'}
+                  </p>
+                </div>
+
+                {activeTab === 'all' && (
+                  <div className="flex flex-wrap items-center justify-center gap-2 pt-1 relative">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-300 bg-white/[0.04] border border-white/[0.07] px-3 py-1.5 rounded-full">
+                      <Play className="w-3 h-3 text-indigo-400 fill-indigo-400" />
+                      Play a video
+                    </span>
+                    <ChevronRight className="w-3.5 h-3.5 text-slate-600 hidden sm:inline" />
+                    <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-300 bg-white/[0.04] border border-white/[0.07] px-3 py-1.5 rounded-full">
+                      <Edit3 className="w-3 h-3 text-violet-400" />
+                      Write a note
+                    </span>
+                    <ChevronRight className="w-3.5 h-3.5 text-slate-600 hidden sm:inline" />
+                    <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-300 bg-white/[0.04] border border-white/[0.07] px-3 py-1.5 rounded-full">
+                      <Camera className="w-3 h-3 text-emerald-400" />
+                      Save snapshot
+                    </span>
+                  </div>
+                )}
+              </div>
+            ) : (
+              Object.entries(groupedByChannel).map(([channel, videos]) => (
+                <div key={channel} className="glass-panel rounded-2xl p-4 space-y-3">
+                  {/* Channel Header */}
+                  <div className="flex items-center justify-between border-b border-white/[0.07] pb-2.5">
+                    <h3 className="font-bold text-xs text-indigo-300 flex items-center gap-2 truncate">
+                      <span className="w-5 h-5 rounded-md bg-indigo-500/15 border border-indigo-400/20 flex items-center justify-center shrink-0">
+                        <Tv className="w-3 h-3 text-indigo-400" />
+                      </span>
+                      <span className="truncate">{channel}</span>
+                    </h3>
+                    <span className="text-[10px] font-mono text-slate-400 bg-white/[0.04] px-2.5 py-0.5 rounded-full border border-white/[0.07]">
+                      {Object.keys(videos).length} video{Object.keys(videos).length === 1 ? '' : 's'}
+                    </span>
+                  </div>
+
+                  {/* Videos for this channel */}
+                  <div className="space-y-2.5">
+                    {Object.values(videos).map((videoGroup) => {
+                      const isFav = !!favoritesMap[videoGroup.videoId];
+                      return (
+                        <div
+                          key={videoGroup.videoId}
+                          className="bg-slate-950/60 hover:bg-slate-900/80 border border-white/[0.07] rounded-xl p-3.5 space-y-3 glass-card-hover group"
+                        >
+                          {/* Video Card Header & Actions */}
+                          <div className="flex items-start justify-between gap-2.5">
+                            <div
+                              onClick={() => setSelectedVideoId(videoGroup.videoId)}
+                              className="cursor-pointer flex-1 min-w-0"
+                            >
+                              <h4 className="font-semibold text-xs sm:text-[13px] text-slate-100 group-hover:text-indigo-300 transition line-clamp-1 leading-snug">
+                                {videoGroup.videoTitle}
+                              </h4>
+                              <div className="flex items-center gap-2 mt-1 text-[11px] text-slate-400 font-medium">
+                                <span className="text-indigo-400 font-semibold">
+                                  {videoGroup.notes.length} snapshot{videoGroup.notes.length === 1 ? '' : 's'}
+                                </span>
+                                <span className="text-slate-600">•</span>
+                                <span className="text-slate-500 flex items-center gap-1">
+                                  <Calendar className="w-3 h-3" />
+                                  {new Date(videoGroup.lastUpdated).toLocaleDateString([], { month: 'short', day: 'numeric' })}
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              {/* Favorite Button */}
+                              <button
+                                onClick={() => handleToggleFavorite(videoGroup.videoId, !isFav)}
+                                className={`p-1.5 rounded-lg transition cursor-pointer active:scale-90 ${
+                                  isFav
+                                    ? 'text-amber-400 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/20'
+                                    : 'text-slate-500 hover:text-amber-400 hover:bg-white/[0.05]'
+                                }`}
+                                title={isFav ? "Starred" : "Star this video"}
+                              >
+                                <Star className={`w-3.5 h-3.5 ${isFav ? 'fill-amber-400 text-amber-400' : ''}`} />
+                              </button>
+
+                              {/* Open in Full New Tab */}
+                              <button
+                                onClick={() => handleOpenInNewTab(videoGroup.videoId)}
+                                className="bg-white/[0.04] hover:bg-white/[0.09] text-slate-300 hover:text-white p-1.5 rounded-lg transition cursor-pointer border border-white/[0.08] active:scale-95"
+                                title="Open notebook in new tab"
+                              >
+                                <ExternalLink className="w-3.5 h-3.5" />
+                              </button>
+
+                              {/* Open Dedicated Page in Side Panel */}
+                              <button
+                                onClick={() => setSelectedVideoId(videoGroup.videoId)}
+                                className="bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-semibold px-2.5 py-1.5 rounded-lg transition cursor-pointer shadow-sm shadow-indigo-600/20 flex items-center gap-1 active:scale-95 border border-indigo-400/25"
+                                title="Open dedicated page for this video"
+                              >
+                                <span>Open</span>
+                                <ChevronRight className="w-3 h-3" />
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Recent Snapshots Preview Carousel/Thumbnails */}
+                          <div className="flex gap-2 overflow-x-auto pb-1 pt-0.5">
+                            {videoGroup.notes.slice(0, 4).map((note) => (
+                              <div
+                                key={note.id}
+                                onClick={() => setSelectedVideoId(videoGroup.videoId)}
+                                className="relative w-26 h-16 bg-slate-950 rounded-lg overflow-hidden shrink-0 border border-white/[0.08] cursor-pointer group/thumb shadow-sm hover:border-indigo-400/60 transition"
+                                title={`Snapshot at ${note.formattedTime}`}
+                              >
+                                {note.screenshotUrl ? (
+                                  <img
+                                    src={note.screenshotUrl}
+                                    alt="Thumb"
+                                    className="w-full h-full object-cover group-hover/thumb:scale-105 transition duration-300"
+                                  />
+                                ) : (
+                                  <div className="w-full h-full flex items-center justify-center text-[10px] text-slate-500">
+                                    No Image
+                                  </div>
+                                )}
+                                <span className="absolute bottom-1 right-1 bg-slate-950/85 backdrop-blur-xs text-indigo-300 text-[9px] font-mono font-medium px-1.5 py-0.2 rounded border border-white/10">
+                                  {note.formattedTime}
+                                </span>
+                              </div>
+                            ))}
+                            {videoGroup.notes.length > 4 && (
+                              <div
+                                onClick={() => setSelectedVideoId(videoGroup.videoId)}
+                                className="w-16 h-16 bg-indigo-950/40 border border-dashed border-indigo-500/40 rounded-lg shrink-0 flex flex-col items-center justify-center text-[11px] font-bold text-indigo-300 cursor-pointer hover:bg-indigo-900/40 transition hover:border-indigo-400"
+                              >
+                                +{videoGroup.notes.length - 4}
+                                <span className="text-[9px] font-normal text-indigo-400">more</span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
         </div>
       </main>
 

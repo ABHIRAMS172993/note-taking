@@ -304,9 +304,17 @@ export const VideoDetailPage: React.FC<VideoDetailPageProps> = ({
   };
 
   return (
-    <div className="h-screen w-full flex flex-col bg-slate-950 text-slate-100 antialiased overflow-hidden relative font-sans selection:bg-indigo-600 selection:text-white">
+    <div className="h-screen w-full flex flex-col bg-[#060911] text-slate-100 antialiased overflow-hidden relative font-sans selection:bg-indigo-600 selection:text-white">
+      {/* Subtle Ambient Studio Backdrop */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
+        <div className="absolute inset-0 studio-grid-bg opacity-60" />
+        <div className="absolute -top-32 left-1/4 w-[480px] h-[320px] bg-indigo-600/15 rounded-full blur-[120px]" />
+        <div className="absolute top-1/3 -right-24 w-[380px] h-[380px] bg-violet-600/10 rounded-full blur-[120px]" />
+      </div>
+
       {/* Detail Page Sticky Header */}
-      <header className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border-b border-indigo-900/40 px-3.5 py-3 shadow-xl shrink-0 z-30 space-y-2.5">
+      <header className="bg-slate-950/75 backdrop-blur-xl border-b border-white/[0.06] px-4 sm:px-6 py-3 shrink-0 z-30 relative">
+        <div className="max-w-4xl mx-auto w-full space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <button
             onClick={onBack}
@@ -374,13 +382,15 @@ export const VideoDetailPage: React.FC<VideoDetailPageProps> = ({
             )}
           </div>
         </div>
+        </div>
       </header>
 
       {/* Main Scrollable Content */}
       <div
         ref={scrollContainerRef}
-        className="flex-1 p-3.5 space-y-4 overflow-y-auto overscroll-contain scroll-smooth pb-24"
+        className="flex-1 px-4 sm:px-6 py-5 overflow-y-auto overscroll-contain scroll-smooth pb-24 relative z-10"
       >
+        <div className="max-w-4xl mx-auto w-full space-y-4">
         {/* Navigation Tabs: Summary vs Subtitles */}
         <div className="glass-panel rounded-2xl border border-slate-800 shadow-xl overflow-hidden">
           <div className="flex border-b border-slate-800/80 bg-slate-900/60 p-1 gap-1">
@@ -868,7 +878,7 @@ export const VideoDetailPage: React.FC<VideoDetailPageProps> = ({
         )}
 
         {/* Delete All Notes For This Video Button */}
-        <div className="pt-4 border-t border-slate-800/80 flex justify-center pb-4">
+        <div className="pt-4 border-t border-white/[0.07] flex justify-center pb-4">
           <button
             onClick={() => onDeleteAllNotesForVideo(videoId)}
             className="text-xs text-red-400 hover:text-red-300 hover:bg-red-950/40 px-3.5 py-1.5 rounded-xl border border-red-900/40 transition cursor-pointer font-medium flex items-center gap-1.5"
@@ -876,6 +886,7 @@ export const VideoDetailPage: React.FC<VideoDetailPageProps> = ({
             <Trash2 className="w-3.5 h-3.5" />
             <span>Delete all snapshots for this video</span>
           </button>
+        </div>
         </div>
       </div>
 
